@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Startup Budget Lab</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #f0f4f9;
+    font-family: "Malgun Gothic", sans-serif;
+    color: #142d4e;
+}
+
+header {
+    background: #142d4e;
+    color: white;
+    padding: 22px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 25px;
+}
+
+header p {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: #bbcee5;
+}
+
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    background: #2563eb;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(1.1);
+}
+
+.reset {
+    background: #526985;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: 310px minmax(0, 1fr);
+    gap: 22px;
+    max-width: 1500px;
+    margin: auto;
+    padding: 24px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #e0e7ef;
+    border-radius: 13px;
+    padding: 22px;
+    box-shadow: 0 3px 10px #18385808;
+    min-width: 0;
+}
+
+.sidebar h2 {
+    margin-top: 0;
+}
+
+.group-title {
+    border-bottom: 1px solid #e0e7ef;
+    padding-bottom: 9px;
+    margin: 24px 0 14px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    margin: 13px 0 6px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #d4deeb;
+    border-radius: 7px;
+    font-size: 15px;
+    color: #142d4e;
+    background: #fafcff;
+}
+
+input:focus {
+    outline: 2px solid #91baff;
+    border-color: #2563eb;
+}
+
+input.invalid {
+    border-color: #dc3545;
+}
+
+.dashboard {
+    display: grid;
+    gap: 20px;
+    align-content: start;
+    min-width: 0;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.metric-title {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.metric-value {
+    font-size: 27px;
+    font-weight: bold;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.positive {
+    color: #07845c;
+}
+
+.negative {
+    color: #dc3545;
+}
+
+.caption {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.6;
+}
+
+.two-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+h2 {
+    font-size: 19px;
+    margin: 0 0 15px;
+}
+
+.cost-graph {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.donut {
+    background: #e0e7ef;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.donut-center {
+    width: 116px;
+    height: 116px;
+    background: white;
+    border-radius: 50%;
+    display: grid;
+    place-content: center;
+    text-align: center;
+    font-size: 14px;
+}
+
+.legend {
+    flex: 1;
+    min-width: 150px;
+}
+
+.legend-row,
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 13px;
+}
+
+.dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    margin-right: 6px;
+}
+
+.navy { background: #193a64; }
+.blue { background: #4387ef; }
+.mint { background: #77c9c0; }
+
+.be-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.be-item {
+    background: #f2f6fb;
+    padding: 20px;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.be-item strong {
+    display: block;
+    font-size: 25px;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+canvas {
+    width: 100%;
+    height: 250px;
+    display: block;
+    margin-top: 15px;
+}
+
+.notice {
+    margin-top: 20px;
+    background: #edf4ff;
+    color: #355b90;
+    padding: 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+#error {
+    color: #b42318;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media (max-width: 1150px) {
+    .metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .two-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 750px) {
+    .container {
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+
+    .be-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .metric-value {
+        font-size: 21px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>Startup Budget Lab</h1>
+        <p>AI Business Profitability Simulator</p>
+    </div>
+
+    <div>
+        <button onclick="loadExample()">예시 데이터 불러오기</button>
+        <button class="reset" onclick="resetInputs()">초기화</button>
+    </div>
+</header>
+
+<div class="container">
+
+    <aside class="card sidebar">
+
+        <h2>시뮬레이션 변수</h2>
+        <p class="caption">입력값 변경 시 실시간으로 계산됩니다.</p>
+
+        <div class="group-title">고객 및 구독</div>
+
+        <label for="users">전체 사용자 수 (명)</label>
+        <input id="users" type="number" min="0" step="1">
+
+        <label for="conversion">유료 전환율 (%)</label>
+        <input id="conversion" type="number" min="0" max="100" step="0.1">
+
+        <label for="subscription">월 구독료 (원)</label>
+        <input id="subscription" type="number" min="0">
+
+        <div class="group-title">AI 서비스 사용량</div>
+
+        <label for="freeRequests">무료 사용자 월 AI 요청 (회)</label>
+        <input id="freeRequests" type="number" min="0">
+
+        <label for="paidRequests">유료 사용자 월 AI 요청 (회)</label>
+        <input id="paidRequests" type="number" min="0">
+
+        <label for="inputTokens">요청당 입력 토큰</label>
+        <input id="inputTokens" type="number" min="0" step="1">
+
+        <label for="outputTokens">요청당 출력 토큰</label>
+        <input id="outputTokens" type="number" min="0" step="1">
+
+        <div class="group-title">API 단가 및 환율</div>
+
+        <label for="inputPrice">100만 입력 토큰 단가 ($)</label>
+        <input id="inputPrice" type="number" min="0" step="any">
+
+        <label for="outputPrice">100만 출력 토큰 단가 ($)</label>
+        <input id="outputPrice" type="number" min="0" step="any">
+
+        <label for="exchangeRate">환율 (원/USD)</label>
+        <input id="exchangeRate" type="number" min="0.01">
+
+        <div class="group-title">운영 비용</div>
+
+        <label for="fixedCost">고정 운영비 및 서버비 (원)</label>
+        <input id="fixedCost" type="number" min="0">
+
+        <label for="paymentFee">결제 수수료 (%)</label>
+        <input id="paymentFee" type="number" min="0" max="100" step="0.1">
+
+        <p id="error" role="alert"></p>
+
+        <div class="notice">
+            예시 데이터는 가상의 사업 조건입니다.
+            실제 API 단가와 운영 비용은 서비스 환경에 따라 달라질 수 있습니다.
+        </div>
+
+    </aside>
+
+    <main class="dashboard">
+
+        <section class="metrics">
+
+            <div class="card">
+                <div class="metric-title">예상 월 매출</div>
+                <div class="metric-value" id="revenue">—</div>
+                <div class="caption" id="paidUsers">—</div>
+            </div>
+
+            <div class="card">
+                <div class="metric-title">총 운영비</div>
+                <div class="metric-value" id="totalCost">—</div>
+                <div class="caption">AI 비용 + 서버비 + 수수료</div>
+            </div>
+
+            <div class="card">
+                <div class="metric-title">월 손익</div>
+                <div class="metric-value" id="profit">—</div>
+                <div class="caption">월 매출 − 총 운영비</div>
+            </div>
+
+            <div class="card">
+                <div class="metric-title">이익률</div>
+                <div class="metric-value" id="margin">—</div>
+                <div class="caption">매출 대비 이익</div>
+            </div>
+
+        </section>
+
+        <section class="two-columns">
+
+            <div class="card">
+
+                <h2>운영비 구성</h2>
+
+                <div class="cost-graph">
+
+                    <div class="donut" id="donut">
+                        <div class="donut-center">
+                            총 운영비
+                            <strong id="donutTotal">—</strong>
+                        </div>
+                    </div>
+
+                    <div class="legend">
+
+                        <div class="legend-row">
+                            <span><i class="dot navy"></i>고정 운영비</span>
+                            <strong id="fixedDisplay">—</strong>
+                        </div>
+
+                        <div class="legend-row">
+                            <span><i class="dot blue"></i>AI API 비용</span>
+                            <strong id="aiCost">—</strong>
+                        </div>
+
+                        <div class="legend-row">
+                            <span><i class="dot mint"></i>결제 수수료</span>
+                            <strong id="feeCost">—</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <h2>AI 사용량 분석</h2>
+
+                <div class="detail-row">
+                    <span>월간 총 AI 요청</span>
+                    <strong id="requests">—</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>월간 입력 토큰</span>
+                    <strong id="inputTotal">—</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>월간 출력 토큰</span>
+                    <strong id="outputTotal">—</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>입력 토큰 비용</span>
+                    <strong id="inputCost">—</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>출력 토큰 비용</span>
+                    <strong id="outputCost">—</strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>요청당 AI 비용</span>
+                    <strong id="requestCost">—</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="card">
+
+            <h2>손익분기점 분석</h2>
+
+            <div class="be-grid">
+
+                <div class="be-item">
+                    <div class="caption">손익분기 사용자 수</div>
+                    <strong id="beUsers">—</strong>
+                    <div class="caption">현재 유료 전환율 유지</div>
+                </div>
+
+                <div class="be-item">
+                    <div class="caption">손익분기 유료 전환율</div>
+                    <strong id="beConversion">—</strong>
+                    <div class="caption">현재 사용자 수 유지</div>
+                </div>
+
+                <div class="be-item">
+                    <div class="caption">사용자당 공헌이익</div>
+                    <strong id="contribution">—</strong>
+                    <div class="caption">사용자당 매출 − 변동비</div>
+                </div>
+
+            </div>
+
+            <h3>사용자 수에 따른 매출 및 운영비</h3>
+
+            <div class="caption">
+                <span style="color:#2563eb">━ 매출</span>
+                &nbsp;&nbsp;
+                <span style="color:#64748b">━ 운영비</span>
+                &nbsp;&nbsp;
+                <span style="color:#07845c">┄ 손익분기점</span>
+            </div>
+
+            <canvas id="chart"></canvas>
+
+            <div class="notice" id="summary" aria-live="polite">
+                분석 결과가 여기에 표시됩니다.
+            </div>
+
+        </section>
+
+        <section class="card caption">
+            Startup Budget Lab · MVP v1.0<br>
+            모든 계산은 브라우저 내부에서 처리됩니다.
+            세금, 환불, 인건비, 마케팅비는 기본 계산에서 제외되며
+            필요한 경우 고정 운영비에 추가할 수 있습니다.
+        </section>
+
+    </main>
+
+</div>
+
+<script>
+
+"use strict";
+
+// ==================================================
+// 1. 예시 데이터
+// ==================================================
+
+const EXAMPLE = {
+    users: 1000,
+    conversion: 10,
+    subscription: 4900,
+    freeRequests: 10,
+    paidRequests: 60,
+    inputTokens: 1000,
+    outputTokens: 500,
+    inputPrice: 0.50,
+    outputPrice: 2.00,
+    exchangeRate: 1400,
+    fixedCost: 200000,
+    paymentFee: 3
+};
+
+const keys = Object.keys(EXAMPLE);
+
+const outputIds = [
+    "revenue", "totalCost", "profit", "margin",
+    "paidUsers", "donutTotal", "fixedDisplay",
+    "aiCost", "feeCost", "requests", "inputTotal",
+    "outputTotal", "inputCost", "outputCost",
+    "requestCost", "beUsers", "beConversion",
+    "contribution"
+];
+
+let lastResult = null;
+
+const $ = id => document.getElementById(id);
+
+const won = (number, digits = 0) =>
+    number.toLocaleString("ko-KR", {
+        maximumFractionDigits: digits
+    }) + "원";
+
+const numberFormat = (number, digits = 0) =>
+    number.toLocaleString("ko-KR", {
+        maximumFractionDigits: digits
+    });
+
+
+// ==================================================
+// 2. 입력값 검증
+// ==================================================
+
+function validate(values) {
+
+    const invalid = [];
+
+    keys.forEach(key => {
+
+        const n = values[key];
+
+        if (!Number.isFinite(n) || n < 0) {
+            invalid.push(key);
+        }
+
+        if (
+            ["conversion", "paymentFee"].includes(key)
+            && n > 100
+        ) {
+            invalid.push(key);
+        }
+
+        if (
+            ["users", "inputTokens", "outputTokens"].includes(key)
+            && !Number.isInteger(n)
+        ) {
+            invalid.push(key);
+        }
+
+        if (key === "exchangeRate" && n <= 0) {
+            invalid.push(key);
+        }
+    });
+
+    return [...new Set(invalid)];
+}
+
+
+// ==================================================
+// 3. 수익성 계산 엔진
+// ==================================================
+
+function calculateBudget(v) {
+
+    const p = v.conversion / 100;
+    const feeRate = v.paymentFee / 100;
+
+    const paidUsers = v.users * p;
+    const freeUsers = v.users - paidUsers;
+
+    const requests =
+        freeUsers * v.freeRequests +
+        paidUsers * v.paidRequests;
+
+    const inputTotal = requests * v.inputTokens;
+    const outputTotal = requests * v.outputTokens;
+
+    const inputCost =
+        inputTotal / 1000000 *
+        v.inputPrice * v.exchangeRate;
+
+    const outputCost =
+        outputTotal / 1000000 *
+        v.outputPrice * v.exchangeRate;
+
+    const aiCost = inputCost + outputCost;
+
+    const requestCost =
+        (
+            v.inputTokens * v.inputPrice +
+            v.outputTokens * v.outputPrice
+        ) / 1000000 * v.exchangeRate;
+
+    const revenue = paidUsers * v.subscription;
+
+    const feeCost = revenue * feeRate;
+
+    const totalCost =
+        v.fixedCost + aiCost + feeCost;
+
+    const profit = revenue - totalCost;
+
+    const margin =
+        revenue > 0 ? profit / revenue * 100 : null;
+
+    const revenuePerUser = p * v.subscription;
+
+    const variableCostPerUser =
+        ((1 - p) * v.freeRequests +
+        p * v.paidRequests) * requestCost +
+        revenuePerUser * feeRate;
+
+    const contribution =
+        revenuePerUser - variableCostPerUser;
+
+    let beUsers = null;
+
+    if (contribution > 0) {
+
+        const exact = v.fixedCost / contribution;
+        const nearest = Math.round(exact);
+
+        const candidate =
+            Math.abs(exact - nearest) <
+            Number.EPSILON * 32 * Math.max(1, exact)
+                ? nearest : Math.ceil(exact);
+
+        if (Number.isSafeInteger(candidate)) {
+            beUsers = candidate;
+        }
+
+    } else if (v.fixedCost === 0) {
+        beUsers = 0;
+    }
+
+    let beConversion = null;
+
+    if (v.users > 0) {
+
+        const numerator =
+            v.fixedCost / v.users +
+            v.freeRequests * requestCost;
+
+        const denominator =
+            v.subscription * (1 - feeRate) -
+            (v.paidRequests - v.freeRequests) *
+            requestCost;
+
+        if (denominator > 0) {
+
+            const target = numerator / denominator * 100;
+
+            if (target >= 0 && target <= 100) {
+                beConversion = target;
+            }
+
+        } else if (numerator === 0) {
+            beConversion = 0;
+        }
+    }
+
+    return {
+        ...v,
+        paidUsers,
+        freeUsers,
+        requests,
+        inputTotal,
+        outputTotal,
+        inputCost,
+        outputCost,
+        aiCost,
+        requestCost,
+        revenue,
+        feeCost,
+        totalCost,
+        profit,
+        margin,
+        contribution,
+        beUsers,
+        beConversion,
+        revenuePerUser,
+        variableCostPerUser
+    };
+}
+
+
+// ==================================================
+// 4. 화면 업데이트
+// ==================================================
+
+function updateDashboard() {
+
+    const v = {};
+
+    keys.forEach(key => {
+        v[key] = $(key).valueAsNumber;
+        $(key).classList.remove("invalid");
+    });
+
+    const invalid = validate(v);
+
+    if (invalid.length > 0) {
+
+        invalid.forEach(key =>
+            $(key).classList.add("invalid")
+        );
+
+        $("error").textContent =
+            "입력값을 확인하세요. 음수, 빈 값 또는 잘못된 범위는 사용할 수 없습니다.";
+
+        clearResults();
+        return;
+    }
+
+    $("error").textContent = "";
+
+    const r = calculateBudget(v);
+
+    if (!Number.isFinite(r.totalCost) ||
+        !Number.isFinite(r.revenue) ||
+        !Number.isFinite(r.profit)) {
+
+        $("error").textContent = "계산 범위를 초과했습니다.";
+        clearResults();
+        return;
+    }
+
+    lastResult = r;
+
+    $("revenue").textContent = won(r.revenue);
+    $("totalCost").textContent = won(r.totalCost);
+    $("profit").textContent = won(r.profit);
+
+    $("profit").className =
+        "metric-value " +
+        (r.profit >= 0 ? "positive" : "negative");
+
+    $("margin").textContent =
+        r.margin === null ? "해당 없음" :
+        r.margin.toFixed(2) + "%";
+
+    $("paidUsers").textContent =
+        "유료 " + numberFormat(r.paidUsers, 2) +
+        "명 / 무료 " + numberFormat(r.freeUsers, 2) + "명";
+
+    $("donutTotal").textContent = won(r.totalCost);
+    $("fixedDisplay").textContent = won(r.fixedCost);
+    $("aiCost").textContent = won(r.aiCost);
+    $("feeCost").textContent = won(r.feeCost);
+
+    $("requests").textContent =
+        numberFormat(r.requests, 2) + "회";
+
+    $("inputTotal").textContent =
+        numberFormat(r.inputTotal, 2);
+
+    $("outputTotal").textContent =
+        numberFormat(r.outputTotal, 2);
+
+    $("inputCost").textContent = won(r.inputCost);
+    $("outputCost").textContent = won(r.outputCost);
+    $("requestCost").textContent = won(r.requestCost, 4);
+
+    $("contribution").textContent = won(r.contribution, 2);
+
+    $("beUsers").textContent =
+        r.beUsers === null ? "달성 불가" :
+        numberFormat(r.beUsers) + "명";
+
+    $("beConversion").textContent =
+        r.users === 0 ? "해당 없음" :
+        r.beConversion === null ? "달성 불가" :
+        r.beConversion.toFixed(4) + "%";
+
+    $("summary").textContent =
+        r.profit > 0
+        ? "현재 조건에서 월 " + won(r.profit) + "의 흑자가 예상됩니다."
+        : r.profit < 0
+        ? "현재 조건에서 월 " + won(-r.profit) + "의 적자가 예상됩니다."
+        : "현재 조건에서 매출과 운영비가 같습니다.";
+
+    if (r.contribution < 0 && r.fixedCost === 0) {
+        $("summary").textContent +=
+            " 사용자 0명에서만 손익분기가 가능하며 사용자 증가 시 적자가 발생합니다.";
+    }
+
+    updateDonut(r);
+    drawChart(r);
+}
+
+
+// ==================================================
+// 5. 비용 구성 도넛 그래프
+// ==================================================
+
+function updateDonut(r) {
+
+    if (r.totalCost <= 0) {
+
+        $("donut").style.background = "#e0e7ef";
+        return;
+    }
+
+    const fixed = r.fixedCost / r.totalCost * 100;
+    const ai = r.aiCost / r.totalCost * 100;
+
+    $("donut").style.background =
+        `conic-gradient(
+            #193a64 0% ${fixed}%,
+            #4387ef ${fixed}% ${fixed + ai}%,
+            #77c9c0 ${fixed + ai}% 100%
+        )`;
+}
+
+
+// ==================================================
+// 6. 손익분기점 그래프
+// ==================================================
+
+function drawChart(r) {
+
+    const canvas = $("chart");
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const dpr = window.devicePixelRatio || 1;
+
+    if (width <= 0 || height <= 0) return;
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+
+    const ctx = canvas.getContext("2d");
+
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, width, height);
+
+    if (!r) return;
+
+    const left = 65;
+    const right = 20;
+    const top = 20;
+    const bottom = 35;
+
+    const maxUsers = Math.max(
+        r.users,
+        r.beUsers || 0,
+        10
+    ) * 1.2;
+
+    const maxMoney = Math.max(
+        maxUsers * r.revenuePerUser,
+        r.fixedCost +
+        maxUsers * r.variableCostPerUser,
+        1
+    ) * 1.1;
+
+    const x = n =>
+        left + n / maxUsers * (width - left - right);
+
+    const y = money =>
+        height - bottom -
+        money / maxMoney * (height - top - bottom);
+
+    const compact = new Intl.NumberFormat(
+        "ko-KR",
+        {
+            notation: "compact",
+            maximumFractionDigits: 1
+        }
+    );
+
+    ctx.font = "11px sans-serif";
+    ctx.fillStyle = "#64748b";
+
+    for (let i = 0; i <= 4; i++) {
+
+        const value = maxMoney * i / 4;
+
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(left, y(value));
+        ctx.lineTo(width - right, y(value));
+        ctx.stroke();
+
+        ctx.textAlign = "right";
+        ctx.fillText(
+            compact.format(value),
+            left - 7,
+            y(value) + 4
+        );
+
+        const userTick = maxUsers * i / 4;
+
+        ctx.textAlign = "center";
+        ctx.fillText(
+            compact.format(userTick),
+            x(userTick),
+            height - 15
+        );
+    }
+
+    function line(start, end, color) {
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.5;
+
+        ctx.beginPath();
+        ctx.moveTo(x(0), y(start));
+        ctx.lineTo(x(maxUsers), y(end));
+        ctx.stroke();
+    }
+
+    line(
+        0,
+        maxUsers * r.revenuePerUser,
+        "#2563eb"
+    );
+
+    line(
+        r.fixedCost,
+        r.fixedCost +
+        maxUsers * r.variableCostPerUser,
+        "#64748b"
+    );
+
+    if (r.beUsers !== null && r.contribution > 0) {
+
+        ctx.strokeStyle = "#07845c";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 5]);
+
+        ctx.beginPath();
+        ctx.moveTo(x(r.beUsers), top);
+        ctx.lineTo(x(r.beUsers), height - bottom);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+    }
+}
+
+
+// ==================================================
+// 7. 초기화 및 예시 데이터
+// ==================================================
+
+function clearResults() {
+
+    outputIds.forEach(id => {
+        $(id).textContent = "—";
+    });
+
+    $("donut").style.background = "#e0e7ef";
+
+    $("summary").textContent =
+        "올바른 입력값을 설정하면 계산 결과가 표시됩니다.";
+
+    lastResult = null;
+    drawChart(null);
+}
+
+function loadExample() {
+
+    keys.forEach(key => {
+        $(key).value = EXAMPLE[key];
+    });
+
+    updateDashboard();
+}
+
+function resetInputs() {
+
+    keys.forEach(key => {
+        $(key).value = "";
+        $(key).classList.remove("invalid");
+    });
+
+    $("error").textContent = "";
+    clearResults();
+}
+
+
+// ==================================================
+// 8. 실시간 이벤트
+// ==================================================
+
+keys.forEach(key => {
+    $(key).addEventListener("input", updateDashboard);
+});
+
+window.addEventListener("resize", () => {
+    drawChart(lastResult);
+});
+
+loadExample();
+
+
+// ==================================================
+// 9. 기준값 계산 검증
+// ==================================================
+
+const test = calculateBudget(EXAMPLE);
+
+console.assert(test.revenue === 490000, "매출 검증 실패");
+console.assert(test.aiCost === 31500, "AI 비용 검증 실패");
+console.assert(test.totalCost === 246200, "운영비 검증 실패");
+console.assert(test.profit === 243800, "손익 검증 실패");
+console.assert(test.beUsers === 451, "손익분기 검증 실패");
+
+console.log("Startup Budget Lab 기준값:", test);
+
+</script>
+
+</body>
+</html>
